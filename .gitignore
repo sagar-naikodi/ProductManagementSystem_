@@ -1,0 +1,62 @@
+# ---------- Build output ----------
+target/
+build/
+*.class
+*.jar
+*.war
+!.mvn/wrapper/maven-wrapper.jar
+
+# ---------- Local database (H2 file DB is created automatically on first run) ----------
+data/
+*.mv.db
+*.trace.db
+*.lock.db
+
+# ---------- Logs & temp ----------
+*.log
+logs/
+*.tmp
+
+# ---------- Eclipse / Spring Tools ----------
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings/
+.springBeans
+.sts4-cache/
+bin/
+
+# ---------- IntelliJ IDEA ----------
+.idea/
+*.iws
+*.iml
+*.ipr
+
+# ---------- VS Code ----------
+.vscode/
+.history/
+
+# ---------- NetBeans ----------
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+
+# ---------- Postman (personal workspace files) ----------
+.postman/
+postman/
+
+# ---------- OS files ----------
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---------- Spring Boot generated ----------
+HELP.md
+
+# ---------- Secrets ----------
+.env
+application-local.properties
+application-secret.properties

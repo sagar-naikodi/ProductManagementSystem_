@@ -1,0 +1,14 @@
+# Normalise line endings so Git on Windows never complains about LF/CRLF
+* text=auto
+
+# Maven wrapper scripts
+/mvnw        text eol=lf
+*.cmd        text eol=crlf
+
+# Binary files
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.ico  binary
+*.zip  binary
