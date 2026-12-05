@@ -224,8 +224,14 @@
   // 3. UI Rendering & DOM Generation (No raw innerHTML with user data)
   // ============================================================================
 
-  function applyViewFilter() {
+ 
+function applyViewFilter() {
     let filtered = [...state.allProducts];
+
+    // Always display products in sequential ID order
+    filtered.sort((a, b) =>
+        Number(a.productId) - Number(b.productId)
+    );
 
     // Filter by view
     if (state.activeView === 'lowstock') {
