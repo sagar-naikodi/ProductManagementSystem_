@@ -1476,8 +1476,10 @@ button:disabled {
 }
 
 
+
 /* ==========================================
    ALL PRODUCTS - SCREENSHOT DESIGN
+   WITH PRODUCT PRICE
    ========================================== */
 
 .product-list {
@@ -1489,15 +1491,23 @@ button:disabled {
 
 .product-row {
     display: grid;
-    grid-template-columns: 56px minmax(0, 1fr) minmax(220px, 28%);
+    grid-template-columns:
+        56px
+        minmax(180px, 1fr)
+        minmax(180px, 28%)
+        120px
+        80px;
+
     align-items: center;
-    gap: 20px;
+    gap: 16px;
+
     min-height: 87px;
     padding: 14px 18px;
+
     background: #fdfbf6;
     border: 1px solid #e6e0d2;
     border-radius: 11px;
-    position: relative;
+
     transition: background 0.2s ease;
 }
 
@@ -1511,9 +1521,11 @@ button:disabled {
     background: #eee9d5;
     border: 1px solid #e6e0d2;
     border-radius: 9px;
+
     display: flex;
     align-items: center;
     justify-content: center;
+
     position: relative;
 }
 
@@ -1531,9 +1543,11 @@ button:disabled {
     height: 17px;
     bottom: -4px;
     right: -4px;
+
     background: #f7bf24;
     border: 1px solid white;
     border-radius: 50%;
+
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1557,6 +1571,7 @@ button:disabled {
     display: flex;
     align-items: center;
     gap: 10px;
+    min-width: 0;
 }
 
 .product-id-badge {
@@ -1564,16 +1579,19 @@ button:disabled {
     border: 1px solid #e6e0d2;
     border-radius: 20px;
     padding: 3px 9px;
+
     font-size: 13px;
     font-weight: 600;
     color: #1c1b19;
     white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .product-name {
     font-size: 16px;
     font-weight: 500;
     color: #1c1b19;
+
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1589,6 +1607,7 @@ button:disabled {
     flex-direction: column;
     gap: 7px;
     width: 100%;
+    min-width: 0;
 }
 
 .stock-meter-label {
@@ -1615,41 +1634,72 @@ button:disabled {
     background: #f7bf24;
 }
 
-/* Hide product price in the product list */
+/* PRODUCT PRICE - VISIBLE */
 .product-price {
-    display: none;
+    display: block !important;
+    min-width: 110px;
+
+    text-align: right;
+    white-space: nowrap;
+
+    font-size: 15px;
+    font-weight: 700;
+    color: #171717;
+
+    font-variant-numeric: tabular-nums;
 }
 
-/* Show edit/delete buttons on hover */
+/* EDIT AND DELETE BUTTONS */
 .product-actions {
-    position: absolute;
-    right: 18px;
-    top: 50%;
-    transform: translateY(-50%);
-    opacity: 0;
-    transition: opacity 0.2s ease;
-}
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
 
-.product-row:hover .product-actions,
-.product-row:focus-within .product-actions {
+    position: static;
     opacity: 1;
+    transform: none;
 }
 
-/* Mobile responsive design */
+.product-actions .action-btn {
+    flex-shrink: 0;
+}
+
+/* MOBILE RESPONSIVE DESIGN */
 @media (max-width: 768px) {
     .product-row {
-        grid-template-columns: 48px minmax(0, 1fr);
-        gap: 13px;
+        grid-template-columns: 48px minmax(0, 1fr) auto;
+        gap: 12px;
         padding: 12px;
     }
 
     .product-icon-box {
         width: 46px;
         height: 46px;
+        grid-column: 1;
+        grid-row: 1 / span 3;
+    }
+
+    .product-info {
+        grid-column: 2 / 4;
+        grid-row: 1;
     }
 
     .product-stock-meter {
+        grid-column: 2 / 4;
+        grid-row: 2;
+    }
+
+    .product-price {
         grid-column: 2;
+        grid-row: 3;
+        text-align: left;
+        min-width: 0;
+    }
+
+    .product-actions {
+        grid-column: 3;
+        grid-row: 3;
     }
 
     .product-name {
@@ -1660,3 +1710,4 @@ button:disabled {
         font-size: 12px;
     }
 }
+
