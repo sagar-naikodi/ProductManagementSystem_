@@ -7,6 +7,7 @@ import com.example.productmanagement.exception.ProductNotFoundException;
 import com.example.productmanagement.mapper.ProductMapper;
 import com.example.productmanagement.repository.ProductRepository;
 import com.example.productmanagement.service.ProductService;
+import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.PageRequest;
@@ -23,6 +24,7 @@ import java.util.List;
 public class ProductServiceImpl implements ProductService {
 
     private final ProductRepository productRepository;
+    private final EntityManager entityManager;
 
     @Override
     @Transactional
@@ -30,8 +32,12 @@ public class ProductServiceImpl implements ProductService {
         validateProduct(productDTO);
         normalizeTextFields(productDTO);
 
+        resequenceProductIds();
+        Integer maxId = productRepository.findMaxProductId();
+        int nextId = (maxId != null ? maxId : 0) + 1;
+
         Product product = ProductMapper.toEntity(productDTO);
-        product.setProductId(null); // Ensure creation of a new product
+        product.setProductId(nextId);
         Product savedProduct = productRepository.save(product);
 
         checkLowStockWarning(savedProduct);
@@ -40,7 +46,7 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public List<ProductDTO> getAll() {
-        return productRepository.findAll()
+        return productRepository.findAllByOrderByProductIdAsc()
                 .stream()
                 .map(ProductMapper::toDTO)
                 .toList();
@@ -80,6 +86,24 @@ public class ProductServiceImpl implements ProductService {
             throw new ProductNotFoundException(id);
         }
         productRepository.deleteById(id);
+        resequenceProductIds();
+    }
+
+    @Override
+    @Transactional
+    public void resequenceProductIds() {
+        entityManager.flush();
+        entityManager.clear();
+        List<Product> products = productRepository.findAllByOrderByProductIdAsc();
+        for (int i = 0; i < products.size(); i++) {
+            int expectedId = i + 1;
+            Integer currentId = products.get(i).getProductId();
+            if (currentId == null || currentId != expectedId) {
+                productRepository.updateProductId(currentId, expectedId);
+            }
+        }
+        entityManager.flush();
+        entityManager.clear();
     }
 
     @Override
@@ -87,7 +111,7 @@ public class ProductServiceImpl implements ProductService {
         if (minPrice == null || minPrice.compareTo(BigDecimal.ZERO) < 0) {
             throw new InvalidProductException("Minimum price must be greater than or equal to ₹0.00");
         }
-        return productRepository.findByPriceGreaterThanEqual(minPrice)
+        return productRepository.findByPriceGreaterThanEqualOrderByProductIdAsc(minPrice)
                 .stream()
                 .map(ProductMapper::toDTO)
                 .toList();
@@ -98,7 +122,7 @@ public class ProductServiceImpl implements ProductService {
         if (category == null || category.trim().isEmpty()) {
             throw new InvalidProductException("Category must not be blank");
         }
-        return productRepository.findByCategoryIgnoreCase(category)
+        return productRepository.findByCategoryIgnoreCaseOrderByProductIdAsc(category)
                 .stream()
                 .map(ProductMapper::toDTO)
                 .toList();
@@ -142,8 +166,11 @@ public class ProductServiceImpl implements ProductService {
 
     private void checkLowStockWarning(Product product) {
         if (product.getQuantity() != null && product.getQuantity() < LOW_STOCK_THRESHOLD) {
+            String formattedId = product.getProductId() != null
+                    ? String.format("%02d", product.getProductId())
+                    : "N/A";
             log.warn("Low stock alert for Product ID {}: '{}' has only {} unit(s) remaining (threshold: {})",
-                    product.getProductId(), product.getProductName(), product.getQuantity(), LOW_STOCK_THRESHOLD);
+                    formattedId, product.getProductName(), product.getQuantity(), LOW_STOCK_THRESHOLD);
         }
     }
 }

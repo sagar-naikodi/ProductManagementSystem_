@@ -662,6 +662,28 @@ a {
   min-width: 0;
 }
 
+.product-name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.product-id-badge {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 2px 7px;
+  font-size: var(--fs-tiny);
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--ls-normal);
+  color: var(--text-main);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-pill);
+}
+
 .product-name {
   font-size: var(--fs-row-title);
   font-weight: var(--fw-medium);
@@ -806,6 +828,13 @@ a {
   color: var(--text-muted);
   letter-spacing: var(--ls-normal);
   margin-bottom: 8px;
+}
+
+.form-input-readonly {
+  background-color: var(--bg-card-alt);
+  color: var(--text-muted);
+  cursor: default;
+  font-variant-numeric: tabular-nums;
 }
 
 .info-cards-stack {

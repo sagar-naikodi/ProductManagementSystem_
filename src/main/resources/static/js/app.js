@@ -84,6 +84,8 @@
     btnCancelDrawer: document.getElementById('btnCancelDrawer'),
     productForm: document.getElementById('productForm'),
     formProductId: document.getElementById('formProductId'),
+    formProductIdGroup: document.getElementById('formProductIdGroup'),
+    formProductIdDisplay: document.getElementById('formProductIdDisplay'),
     formProductName: document.getElementById('formProductName'),
     formCategory: document.getElementById('formCategory'),
     formPrice: document.getElementById('formPrice'),
@@ -238,13 +240,19 @@
       dom.catalogSectionTitle.textContent = 'All products';
     }
 
-    // Filter by search keyword
+    // Filter by search keyword (ID, name, or category)
     if (state.searchTerm) {
       const term = state.searchTerm.toLowerCase();
-      filtered = filtered.filter(p =>
-        (p.productName && p.productName.toLowerCase().includes(term)) ||
-        (p.category && p.category.toLowerCase().includes(term))
-      );
+      const normalizedIdTerm = term.replace(/^(id[:\s#]*|#)/i, '');
+      filtered = filtered.filter(p => {
+        const formattedId = formatProductId(p).toLowerCase();
+        const rawId = p.productId !== undefined && p.productId !== null ? String(p.productId) : '';
+        return (
+          (p.productName && p.productName.toLowerCase().includes(term)) ||
+          (p.category && p.category.toLowerCase().includes(term)) ||
+          (normalizedIdTerm && (formattedId.includes(normalizedIdTerm) || rawId === normalizedIdTerm))
+        );
+      });
     }
 
     state.displayedProducts = filtered;
@@ -300,20 +308,31 @@
       </div>
     `;
 
-    // 2. Info (Name + Category)
+    // 2. Info (ID + Name + Category)
     const info = document.createElement('div');
     info.className = 'product-info';
-    
+
+    const nameRow = document.createElement('div');
+    nameRow.className = 'product-name-row';
+
+    const idBadge = document.createElement('span');
+    idBadge.className = 'product-id-badge';
+    idBadge.textContent = `ID: ${formatProductId(product)}`;
+    idBadge.title = `Product ID ${formatProductId(product)}`;
+
     const nameEl = document.createElement('div');
     nameEl.className = 'product-name';
     nameEl.textContent = product.productName;
     nameEl.title = product.productName;
 
+    nameRow.appendChild(idBadge);
+    nameRow.appendChild(nameEl);
+
     const catEl = document.createElement('div');
     catEl.className = 'product-category';
     catEl.textContent = product.category;
 
-    info.appendChild(nameEl);
+    info.appendChild(nameRow);
     info.appendChild(catEl);
 
     // 3. Stock Meter
@@ -455,7 +474,7 @@
           <div class="info-card-header">
             <div>
               <div class="info-card-title">${escapeHtml(item.productName)}</div>
-              <div class="info-card-sub">Stock: ${item.quantity} ${item.quantity === 1 ? 'unit' : 'units'} left</div>
+              <div class="info-card-sub">ID: ${escapeHtml(formatProductId(item))} &bull; Stock: ${item.quantity} ${item.quantity === 1 ? 'unit' : 'units'} left</div>
             </div>
           </div>
           <span class="pill-tag">
@@ -492,7 +511,7 @@
           <div class="info-card-header">
             <div>
               <div class="info-card-title">${escapeHtml(item.productName)}</div>
-              <div class="info-card-sub">Stock: ${item.quantity} units available</div>
+              <div class="info-card-sub">ID: ${escapeHtml(formatProductId(item))} &bull; Stock: ${item.quantity} units available</div>
             </div>
           </div>
         `;
@@ -602,6 +621,12 @@
       state.editingProductId = product.productId;
       dom.drawerHeading.textContent = 'Edit Product';
       dom.formProductId.value = product.productId;
+      if (dom.formProductIdGroup) {
+        dom.formProductIdGroup.style.display = '';
+      }
+      if (dom.formProductIdDisplay) {
+        dom.formProductIdDisplay.value = formatProductId(product);
+      }
       dom.formProductName.value = product.productName || '';
       populateCategoryOptions(product.category || '');
       dom.formPrice.value = product.price !== undefined ? product.price : '';
@@ -610,6 +635,12 @@
       state.editingProductId = null;
       dom.drawerHeading.textContent = 'Add New Product';
       dom.formProductId.value = '';
+      if (dom.formProductIdGroup) {
+        dom.formProductIdGroup.style.display = 'none';
+      }
+      if (dom.formProductIdDisplay) {
+        dom.formProductIdDisplay.value = '';
+      }
     }
 
     dom.drawer.classList.add('open');
@@ -704,11 +735,11 @@
       if (state.editingProductId) {
         // PUT /api/v1/products/{id}
         const updated = await api.update(state.editingProductId, payload);
-        showToast(`Product "${updated.productName}" has been updated successfully.`);
+        showToast(`Product "${updated.productName}" (ID: ${formatProductId(updated)}) has been updated successfully.`);
       } else {
         // POST /api/v1/products
         const created = await api.create(payload);
-        showToast(`Product "${created.productName}" has been added successfully.`);
+        showToast(`Product "${created.productName}" (ID: ${formatProductId(created)}) has been added successfully.`);
       }
 
       closeDrawer();
@@ -737,7 +768,7 @@
 
   function openDeleteModal(product) {
     state.deletingProduct = product;
-    dom.deleteModalMessage.textContent = `Are you sure you want to delete "${product.productName}" (ID: ${product.productId})? This action cannot be undone.`;
+    dom.deleteModalMessage.textContent = `Are you sure you want to delete "${product.productName}" (ID: ${formatProductId(product)})? This action cannot be undone.`;
     dom.deleteModalBackdrop.classList.add('open');
     dom.btnConfirmDelete.focus();
   }
@@ -756,7 +787,7 @@
 
     try {
       await api.delete(productId);
-      showToast(`Product "${productName}" has been deleted successfully.`);
+      showToast(`Product "${productName}" (ID: ${formatProductId(productId)}) has been deleted successfully.`);
       closeDeleteModal();
       await loadInitialData();
     } catch (err) {
@@ -906,6 +937,14 @@
       toast.style.transition = 'opacity 0.3s ease';
       setTimeout(() => toast.remove(), 300);
     }, 3500);
+  }
+
+  function formatProductId(productOrId) {
+    const rawId = productOrId && typeof productOrId === 'object'
+      ? (productOrId.formattedProductId ?? productOrId.productId)
+      : productOrId;
+    if (rawId === undefined || rawId === null || rawId === '') return '--';
+    return String(rawId).padStart(2, '0');
   }
 
   function formatCurrency(val) {

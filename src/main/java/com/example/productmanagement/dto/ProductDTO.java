@@ -1,5 +1,6 @@
 package com.example.productmanagement.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -20,6 +21,11 @@ import java.math.BigDecimal;
 public class ProductDTO {
 
     private Integer productId;
+
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    public String getFormattedProductId() {
+        return productId == null ? null : String.format("%02d", productId);
+    }
 
     @NotBlank(message = "Product name is required")
     @Size(max = 100, message = "Product name must be 100 characters or fewer")

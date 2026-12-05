@@ -26,4 +26,6 @@ public interface ProductService {
     List<ProductDTO> getTopStock(int limit);
 
     boolean isLowStock(Integer id);
+
+    void resequenceProductIds();
 }
