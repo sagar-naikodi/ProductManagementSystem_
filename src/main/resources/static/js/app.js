@@ -952,14 +952,25 @@ function applyViewFilter() {
     return String(rawId).padStart(2, '0');
   }
 
-  function formatCurrency(val) {
-    if (val === undefined || val === null || isNaN(val)) return '\u20B90.00';
+ 
+function formatCurrency(val) {
+    if (
+        val === undefined ||
+        val === null ||
+        val === '' ||
+        !Number.isFinite(Number(val))
+    ) {
+        return 'Price unavailable';
+    }
+
     return new Intl.NumberFormat('en-IN', {
-      style: 'currency',
-      currency: 'INR',
-      maximumFractionDigits: 2
-    }).format(val);
-  }
+        style: 'currency',
+        currency: 'INR',
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    }).format(Number(val));
+}
+
 
   function escapeHtml(str) {
     if (!str) return '';
