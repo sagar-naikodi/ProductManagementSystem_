@@ -348,9 +348,8 @@ function applyViewFilter() {
     const labelDiv = document.createElement('div');
     labelDiv.className = 'stock-meter-label';
     labelDiv.innerHTML = `
-      <span>Stock</span>
-      <strong style="${isLow ? 'color: #9c6c08;' : ''}">${product.quantity} units ${isLow ? '(Low)' : ''}</strong>
-    `;
+  <span>Stock</span>
+`;
 
     const track = document.createElement('div');
     track.className = 'stock-meter-track';
