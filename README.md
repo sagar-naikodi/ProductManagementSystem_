@@ -77,3 +77,32 @@ Base URL: `http://localhost:8080/api/v1/products`
 | Report: top stock | `GET` | `/api/v1/products/reports/top-stock?limit=` | `200 OK` |
 
 Full request/response examples: [docs/API.md](docs/API.md).
+
+
+============================================================================
+Project ScreenShot
+============================================================================
+
+Project Interface :
+
+<img width="1917" height="930" alt="image" src="https://github.com/user-attachments/assets/d0230008-d031-4286-9878-5c46087d552b" />
+
+============================================================================
+Product Add Section :
+
+<img width="1917" height="937" alt="image" src="https://github.com/user-attachments/assets/e87a1a06-8f6a-4054-b935-c56ff58a053c" />
+
+============================================================================
+Product Report :
+<img width="1917" height="928" alt="image" src="https://github.com/user-attachments/assets/801ae55d-8b5d-46b9-9ed4-9cb7c8498562" />
+
+============================================================================
+Delete Product :
+<img width="1917" height="930" alt="image" src="https://github.com/user-attachments/assets/6414a9d0-0506-409e-83e7-237e539ed351" />
+
+============================================================================
+LowStock Report :
+
+<img width="1917" height="922" alt="image" src="https://github.com/user-attachments/assets/27b4db7a-9680-4d59-b586-255f9f49d230" />
+
+============================================================================
